@@ -1,0 +1,114 @@
+/* Design System. www.pluxo.ai */
+/* Extracted by PocketUI (pocketui.app/tools/design-system-extractor) */
+
+:root {
+  /* Colors */
+  --color-primary-1: #b79bf0;
+  --color-primary-2: #273287;
+  --color-primary-3: #17184b;
+  --color-primary-4: #d6b4fc;
+  --color-primary-5: #7a55e0;
+  --color-primary-6: #8b5cf6;
+  --color-primary-7: #dd7400;
+  --color-primary-8: #057c8b;
+  --color-primary-9: #4c34aa;
+  --color-primary-10: #e8defd;
+  --color-primary-11: #e70044;
+  --color-primary-12: #0f7b4f;
+  --color-primary-13: #b45309;
+  --color-primary-14: #6b5bc9;
+  --color-primary-15: #7c4deb;
+  --color-primary-16: #1d1e5c;
+  --color-primary-17: #0c0d30;
+  --color-primary-18: #e0d8f4;
+  --color-primary-19: #009767;
+  --color-primary-20: #004e3b;
+  --color-primary-21: #b42318;
+  --color-primary-22: #1b1c5c;
+  --color-primary-23: #15164a;
+  --color-primary-24: #6f55dd;
+  --color-primary-25: #8e86e8;
+  --color-primary-26: #fb2c36;
+  --color-primary-27: #fee685;
+  --color-primary-28: #ffd236;
+  --color-primary-29: #fcbb00;
+  --color-primary-30: #f99c00;
+  --color-primary-31: #b75000;
+  --color-primary-32: #953d00;
+  --color-primary-33: #00c758;
+  --color-primary-34: #00a544;
+  --color-primary-35: #5ee9b5;
+  --color-primary-36: #00d294;
+  --color-primary-37: #00bb7f;
+  --color-primary-38: #007956;
+  --color-neutral-1: #6e6880;
+  --color-neutral-2: #5b5566;
+  --color-neutral-3: #14141a;
+  --color-neutral-4: #6b6477;
+  --color-neutral-5: #f2f0fa;
+  --color-neutral-6: #1a1816;
+  --color-neutral-7: #fafafd;
+  --color-neutral-8: #666666;
+  --color-neutral-9: #fffbeb;
+  --color-neutral-10: #fafaf9;
+  --color-neutral-11: #d6d3d1;
+  --color-neutral-12: #a6a09b;
+  --color-neutral-13: #f7f7fa;
+  --color-neutral-14: #fafaf8;
+  --color-neutral-15: #f0f0f0;
+  --color-neutral-16: #f6f5fb;
+  --color-neutral-17: #efebfa;
+  --color-neutral-18: #f0fdf4;
+  --color-neutral-19: #ecfdf5;
+  --color-neutral-20: #f0f9ff;
+  --color-accent-1: #5a5486;
+  --color-accent-2: #3b3ea6;
+
+  /* Typography */
+  --font-heading: 'Inter', sans-serif;
+  --font-body: 'Share Tech Mono', sans-serif;
+
+  /* Spacing scale */
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-7: 7px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-11: 12px;
+  --space-12: 14px;
+  --space-13: 16px;
+  --space-14: 18px;
+  --space-15: 20px;
+  --space-16: 22px;
+  --space-17: 24px;
+  --space-18: 25px;
+  --space-19: 48px;
+  --space-20: 52px;
+
+  /* Border radii */
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+  --radius-4: 8px;
+  --radius-5: 9px;
+  --radius-6: 10px;
+  --radius-7: 12px;
+  --radius-8: 14px;
+  --radius-9: 16px;
+  --radius-10: 999px;
+
+  /* Shadows */
+  --shadow-1: 0 8px 28px rgba(39,50,135,0.05), 0 1px 3px rgba(23,24,75,0.03);
+  --shadow-2: 0 1px 1px rgba(0,0,0,0.06);
+  --shadow-3: 0 18px 40px -20px rgba(76,52,170,0.35), 0 0 0 6px rgba(214,180,252,0.18);
+  --shadow-4: 0 1px 2px rgba(23,24,75,0.04);
+  --shadow-5: 18px 28px 56px -12px rgba(23,24,75,0.22), 2px 4px 10px rgba(23,24,75,0.06);
+  --shadow-6: 0 0 0 7px rgba(214,180,252,0.38), inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 38px -12px rgba(124,77,235,0.6);
+  --shadow-7: 0 14px 0 -2px #0D0E33, 0 15px 0 -1px rgba(255,255,255,.06), inset 0 2px 0 rgba(255,255,255,.32), inset 2px 0 0 rgba(255,255,255,.1), inset 0 -3px 6px rgba(0,0,0,.42), inset -2px 0 4px rgba(0,0,0,.3);
+  --shadow-8: inset 0 1px 0 rgba(255,255,255,.3), 2px 3px 4px rgba(0,0,0,.4);
+}
