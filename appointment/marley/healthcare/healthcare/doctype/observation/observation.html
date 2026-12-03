@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<style>
+    .observation-report {
+        margin-top: 0px;
+        padding-top: 0px;
+        margin-right: 15px;
+        margin-left: 15px;
+    }
+
+    .observation {
+        page-break-inside: avoid;
+        margin-bottom: 10px;
+        border: 1px solid #dadce0;
+        margin-right: 15px;
+        margin-left: 15px;
+        border-radius: 5px !important;
+    }
+
+    .grouped-obs {
+        border: 1px solid #dadce0;
+        font-size: 11px;
+        padding-top: 5px;
+        border-radius: 10px;
+        margin-bottom: 5px;
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    .observation-details {
+        page-break-inside: avoid;
+        padding: 10px;
+        display: -webkit-box;
+        display: flex;
+    }
+
+    .note {
+        padding-right: 15px;
+        margin-left: 15px;
+        text-align: left;
+        padding-bottom: 3px;
+    }
+
+    .obs-first-line {
+        font-size: 13px;
+    }
+
+    .ref-range {
+        font-size: 12px !important;
+    }
+
+    .obs-second-line {
+        font-size: 10px;
+    }
+
+    .obs-sh-first-line {
+        font-size: 11px;
+    }
+
+    .result-flag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 4px;
+        padding: 1px 7px 1px 6px;
+        font-size: 8px;
+        font-weight: 600;
+        border-radius: 999px;
+        vertical-align: middle;
+    }
+
+    .result-flag-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .result-flag-text {
+        white-space: nowrap;
+    }
+
+    .imaging-report-title {
+        font-size: 13px;
+    }
+
+    .imaging-section {
+        margin-top: 8px;
+        padding: 6px 8px;
+        background-color: var(--control-bg, #f8f9fa);
+        border-radius: 4px;
+    }
+
+    .imaging-section-label {
+        font-size: 9px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted, #6c757d);
+        margin-bottom: 3px;
+    }
+
+    .imaging-section-body {
+        color: var(--text-color, #212529);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    @media print {
+        .imaging-section {
+            background-color: #f8f9fa;
+        }
+
+        .imaging-section-label {
+            color: #6c757d;
+        }
+
+        .imaging-section-body {
+            color: #212529;
+        }
+    }
+</style>
+
+{% macro render_imaging_result(observation_name, obs) %}
+<div class="observation-section grouped-obs">
+    <div class="flex" style="padding-bottom: 5px; margin-left:5px; align-items: center;">
+        <b class="imaging-report-title">{{observation_name}}</b>
+        {% if obs.get("time_of_result") %}
+            <span class="text-muted obs-second-line" style="margin-left:8px;">
+                {{frappe.utils.format_datetime(obs.get("time_of_result"))[:-3]}}
+            </span>
+        {% endif %}
+        {% if obs.get("result_flag") %}
+            <span class="result-flag" style="background-color:{{ obs.get("result_flag_bg") or '#f3f3f3' }};">
+                <span class="result-flag-dot" style="background-color:{{ obs.get("result_flag_color") or '#6c757d' }};"></span>
+                <span class="result-flag-text" style="color:{{ obs.get("result_flag_color") or '#6c757d' }};">{{ obs.get("result_flag") }}</span>
+            </span>
+        {% endif %}
+    </div>
+    <div class="observation single-obs" style="padding: 0 5px 5px;">
+        {% if obs.get("result_display") not in [None, "", "Null"] %}
+            <div class="imaging-section">
+                <div class="imaging-section-label">Findings</div>
+                <div class="imaging-section-body">{{obs.get("result_display")}}</div>
+            </div>
+        {% endif %}
+        {% if obs.get("result_interpretation") %}
+            <div class="imaging-section">
+                <div class="imaging-section-label">Interpretation</div>
+                <div class="imaging-section-body">{{obs.get("result_interpretation")}}</div>
+            </div>
+        {% endif %}
+        {% if obs.get("note") %}
+            <div class="note obs-second-line">{{obs.get("note")}}</div>
+        {% endif %}
+        {% if obs.get("description") %}
+            <div class="note obs-second-line">{{obs.get("description")}}</div>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+<div class="row section-break diagnostic-report" style="margin-left: 40px;">
+    <div class="col-xs-6 column-break">
+        <div class="row data-field">
+            <div class="col-xs-4">Referred By:</div>
+            {%- if doc.practitioner_name -%}
+            <div class="col-xs-8 value"><b>{{ doc.practitioner_name.upper() }}</b></div>
+            {% else %}
+                <div class="col-xs-8 value"><b>Self</b></div>
+            {% endif %}
+        </div>
+        {%- if doc.sales_invoice -%}
+            <div class="row data-field">
+                <div class="col-xs-4">Invoice No.:</div>
+                <div class="col-xs-8 value"><b>{{ doc.sales_invoice }}</b></div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% if doc.observation_category != "Imaging" %}
+<div class = "observation-details" style="width: 100%; padding-left:40px; margin-bottom: 10px;">
+    <div class="obs-field" style="width: 15%;">
+        <div class="obs-sh-first-line">
+            <b>
+            SAMPLE
+            </b>
+        </div>
+        <div class="obs-second-line" style="color:rgb(197, 194, 194);">
+            Collected on
+        </div>
+    </div>
+    <div class="obs-field" style="width: 30%; padding-left:15px;">
+        <div class="obs-sh-first-line">
+            <b>
+            INVESTIGATION
+            </b>
+        </div>
+        <div class="obs-second-line" style="color:rgb(197, 194, 194);">
+            Method
+        </div>
+    </div>
+    <div class="obs-field" style="width: 17%; padding-left:25px;">
+        <div class="obs-sh-first-line">
+            <b>
+            RESULT
+            </b>
+        </div>
+        <div class="obs-second-line" style="color:rgb(197, 194, 194);">
+            Reported on
+        </div>
+    </div>
+    <div class="obs-field" style="width: 13%;">
+        <div class="obs-sh-first-line">
+            <b>
+            UNIT
+            </b>
+        </div>
+    </div>
+    <div class="obs-field" style="width: 29%;">
+        <div class="obs-sh-first-line">
+            <b>
+            REFERENCE INTERVAL
+            </b>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if doc.get("name")  %}
+    {% set full_data = get_observations_for_medical_record(doc.name, doc.parent_observation) %}
+        <div class="observation-report">
+    {% for data in full_data %}
+        {% if not data.get("has_component")  %}
+            {% if data.get("observation").get("preferred_display_name")  %}
+                {% set observation_name = data.get("observation").get("preferred_display_name") %}
+            {% else %}
+                {% set observation_name = data.get("observation").get("observation_template") %}
+            {% endif %}
+
+            {% if data.get("observation") or data.get("observation")  %}
+            {% if data.get("observation").get("status")=="Approved" and data.get("observation").get("result_display") not in [None, "", "Null"] %}
+            {% if data.get("observation").get("observation_category") == "Imaging" %}
+                {{ render_imaging_result(observation_name, data.get("observation")) }}
+            {% else %}
+            <div class="observation-section grouped-obs">
+                <div class="flex" style="padding-bottom: 5px; margin-left:5px;">
+                    <b>
+                        {{observation_name}}
+                    </b>
+                </div>
+                <div class="observation single-obs">
+                <div class="observation-details" style="width: 100%;">
+                    <div class="obs-field" style="width: 15%;">
+                        {% if data.get("observation").get("sample")  %}
+                            <div class="obs-first-line">
+                                {{data.get("observation").get("sample")}}
+                            </div>
+                        {% else %}
+                            <div class="obs-first-line">
+                                {{ frappe.db.get_value("Observation Template", data.get("observation").get("observation_template"), "sample") or "" }}
+                            </div>
+                        {% endif %}
+                        {% if data.get("observation").get("received_time")  %}
+                            <div class="text-muted obs-second-line">
+                                {{frappe.utils.format_datetime(data.get("observation").get("received_time"))[:-3]}}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="obs-field" style="width: 30%;">
+                        <div class="obs-first-line">
+                            {{observation_name}}
+                        </div>
+                        {% if data.get("observation").get("method")  %}
+                            <div class="text-muted obs-second-line">
+                                {{data.get("observation").get("method")}}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="obs-field" style="width: 20%;">
+                        <div class="obs-first-line text-center" style="text-align: center;">
+                            {% if '</div>' in (data.get("observation").get("result_display") or "") %}
+                                {% if data.get("observation").get("result_display")|length <= 60 %}
+                                    {{data.get("observation").get("result_display")}}
+                                {% endif %}
+                            {% elif (data.get("observation").get("result_display") or "")|length <= 24 %}
+                                {{data.get("observation").get("result_display")}}
+                            {% endif %}
+                        </div>
+                        {% if data.get("observation").get("time_of_result")  %}
+                        <div class="text-muted obs-second-line text-center" style="text-align: center;">
+                            {{frappe.utils.format_datetime(data.get("observation").get("time_of_result"))[:-3]}}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="obs-field obs-first-line" style="width: 12%; padding-right:5px;">
+                        {% if data.get("observation").get("permitted_unit")  %}
+                            {{data.get("observation").get("permitted_unit")}}
+                        {% endif %}
+                    </div>
+                    <div class="obs-field obs-second-line ref-range" style="width: 23%; padding-left:5px;">
+                        {% if data.get("observation").get("reference")  %}
+                            {{data.get("observation").get("reference")}}
+                        {% endif %}
+                        {% if data.get("observation").get("result_flag") %}
+                            <span class="result-flag" style="background-color:{{ data.get("observation").get("result_flag_bg") or '#f3f3f3' }};">
+                                <span class="result-flag-dot" style="background-color:{{ data.get("observation").get("result_flag_color") or '#6c757d' }};"></span>
+                                <span class="result-flag-text" style="color:{{ data.get("observation").get("result_flag_color") or '#6c757d' }};">{{ data.get("observation").get("result_flag") }}</span>
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if '</div>' in (data.get("observation").get("result_display") or "") %}
+                    {% if data.get("observation").get("result_display")|length > 60 %}
+                        <div class="note obs-second-line">
+                            {{data.get("observation").get("result_display")}}
+                        </div>
+                    {% endif %}
+                {% elif (data.get("observation").get("result_display") or "")|length > 24 %}
+                    <div class="note obs-second-line">
+                        {{data.get("observation").get("result_display")}}
+                    </div>
+                {% endif %}
+                {% if data.get("observation").get("result_interpretation")  %}
+                    <div class="note obs-second-line">
+                        {{data.get("observation").get("result_interpretation")}}
+                    </div>
+                {% endif %}
+                {% if data.get("observation").get("note")  %}
+                    <div class="note obs-second-line">
+                        {{data.get("observation").get("note")}}
+                    </div>
+                {% endif %}
+                {% if data.get("observation").get("description")  %}
+                    <div class="note obs-second-line">
+                        {{data.get("observation").get("description")}}
+                    </div>
+                {% endif %}
+                </div>
+                </div>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+        {% else %}
+            {% if data["obs_approved"] and data[data.get("observation")] and data["has_result"] %}
+                <div class="observation-section">
+                <div class="section-body">
+                <div class="observations pr-1">
+                <div class="grouped-obs">
+                    <div class="flex" style="padding-bottom: 5px; margin-left: 15px;">
+                        <b>
+                            {{data.get("display_name")}}
+                        </b>
+                    </div>
+                    {% for comps in data[data.get("observation")] %}
+                        {% set comps_dict = comps.get("observation") %}
+                        {% if comps_dict and isinstance(comps_dict, dict) %}
+                        {% if comps.get("observation").get("preferred_display_name")  %}
+                            {% set observation_name = comps.get("observation").get("preferred_display_name") %}
+                        {% else %}
+                            {% set observation_name = comps.get("observation").get("observation_template") %}
+                        {% endif %}
+                        {% if comps.get("observation").get("status")=="Approved" and comps.get("observation")  %}
+                        {% if comps.get("observation").get("result_display") not in [None, "", "Null"] %}
+                        {% if comps.get("observation").get("observation_category") == "Imaging" %}
+                            {{ render_imaging_result(observation_name, comps.get("observation")) }}
+                        {% else %}
+                            <div class="observation-section">
+                            <div class="observation single-obs">
+                            <div class="observation-details" style="width: 100%;">
+                                <div class="obs-field" style="width: 15%;">
+                                    {% if comps.get("observation").get("sample")  %}
+                                        <div class="obs-first-line">
+                                            {{comps.get("observation").get("sample")}}
+                                        </div>
+                                    {% else %}
+                                        <div class="obs-first-line">
+                                            {{ frappe.db.get_value("Observation Template", comps.get("observation").get("observation_template"), "sample") or ""}}
+                                        </div>
+                                    {% endif %}
+                                    {% if comps.get("observation").get("received_time")  %}
+                                        <div class="text-muted obs-second-line">
+                                            {{frappe.utils.format_datetime(comps.get("observation").get("received_time"))[:-3]}}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="obs-field" style="width: 30%;">
+                                    <div class="obs-first-line">
+                                        {{observation_name}}
+                                    </div>
+                                    {% if comps.get("observation").get("method")  %}
+                                        <div class="text-muted obs-second-line">
+                                            {{comps.get("observation").get("method")}}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="obs-field" style="width: 20%;">
+                                    <div class="obs-first-line text-center" style="text-align: center;">
+                                        {% if '</div>' in (comps.get("observation").get("result_display") or "") %}
+                                            {% if comps.get("observation").get("result_display")|length <= 60 %}
+                                                {{comps.get("observation").get("result_display")}}
+                                            {% endif %}
+                                        {% elif (comps.get("observation").get("result_display") or "")|length <= 24 %}
+                                            {{comps.get("observation").get("result_display")}}
+                                        {% endif %}
+                                    </div>
+                                    {% if comps.get("observation").get("time_of_result")  %}
+                                    <div class="text-muted obs-second-line text-center">
+                                        {{frappe.utils.format_datetime(comps.get("observation").get("time_of_result"))[:-3]}}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="obs-field obs-first-line" style="width: 12%;">
+                                    {% if comps.get("observation").get("permitted_unit")  %}
+                                        {{comps.get("observation").get("permitted_unit")}}
+                                    {% endif %}
+                                </div>
+                                <div class="obs-field obs-first-line" style="width: 23%;">
+                                    {% if comps.get("observation").get("reference")  %}
+                                        {{comps.get("observation").get("reference")}}
+                                    {% endif %}
+                                    {% if comps.get("observation").get("result_flag") %}
+                                        <span class="result-flag" style="background-color:{{ comps.get("observation").get("result_flag_bg") or '#f3f3f3' }};">
+                                            <span class="result-flag-dot" style="background-color:{{ comps.get("observation").get("result_flag_color") or '#6c757d' }};"></span>
+                                            <span class="result-flag-text" style="color:{{ comps.get("observation").get("result_flag_color") or '#6c757d' }};">{{ comps.get("observation").get("result_flag") }}</span>
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if '</div>' in (comps.get("observation").get("result_display") or "") %}
+                                {% if comps.get("observation").get("result_display")|length > 60 %}
+                                    <div class="note obs-second-line">
+                                        {{comps.get("observation").get("result_display")}}
+                                    </div>
+                                {% endif %}
+                            {% elif (comps.get("observation").get("result_display") or "")|length > 24 %}
+                                <div class="note obs-second-line">
+                                    {{comps.get("observation").get("result_display")}}
+                                </div>
+                            {% endif %}
+                            {% if comps.get("observation").get("result_interpretation")  %}
+                                <div class="note obs-second-line">
+                                    {{comps.get("observation").get("result_interpretation")}}
+                                </div>
+                            {% endif %}
+                            {% if comps.get("observation").get("note")  %}
+                                <div class="note obs-second-line">
+                                    {{comps.get("observation").get("note")}}
+                                </div>
+                            {% endif %}
+                            {% if comps.get("observation").get("description") and not data.get("description") %}
+                                <div class="note obs-second-line">
+                                    {{comps.get("observation").get("description")}}
+                                </div>
+                            {% endif %}
+                            </div>
+                            </div>
+                        {% endif %}
+                        {% endif %}
+                        {% endif %}
+                    {% endif %}
+                    {% endfor %}
+                    <div class="note obs-second-line">
+                        {{data.get("description") or ""}}
+                    </div>
+                </div>
+                </div>
+                </div>
+                </div>
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+    </div>
+{% endif %}

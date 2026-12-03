@@ -1,0 +1,64 @@
+# Copyright (c) 2020, Frappe Technologies Pvt. Ltd. and Contributors
+# See license.txt
+
+
+import json
+
+import frappe
+from frappe.utils import getdate, strip_html
+
+from healthcare.tests.utils import HealthcareTestSuite
+
+
+class TestPatientHistorySettings(HealthcareTestSuite):
+	def setUp(self):
+		super().setUp()
+		settings = frappe.get_single("Patient History Settings")
+		settings.append(
+			"custom_doctypes",
+			{
+				"document_type": "Test Patient Feedback",
+				"date_fieldname": "date",
+				"selected_fields": json.dumps(
+					[
+						{"label": "Date", "fieldname": "date", "fieldtype": "Date"},
+						{"label": "Rating", "fieldname": "rating", "fieldtype": "Rating"},
+						{"label": "Feedback", "fieldname": "feedback", "fieldtype": "Small Text"},
+					]
+				),
+			},
+		)
+		settings.save()
+
+	def test_custom_doctype_medical_record(self):
+		# tests for medical record creation of standard doctypes in test_patient_medical_record.py
+		patient = "_Test Patient"
+		doc = create_doc(patient)
+		# check for medical record
+		medical_rec = frappe.db.exists(
+			"Patient Medical Record", {"status": "Open", "reference_name": doc.name}
+		)
+		self.assertTrue(medical_rec)
+
+		medical_rec = frappe.get_doc("Patient Medical Record", medical_rec)
+		expected_subject = (
+			f"Date:{frappe.utils.format_date(getdate())}Rating:0.3Feedback:Test Patient History Settings"
+		)
+		self.assertEqual(strip_html(medical_rec.subject), expected_subject)
+		self.assertEqual(medical_rec.patient, patient)
+		self.assertEqual(medical_rec.communication_date, getdate())
+
+
+def create_doc(patient):
+	doc = frappe.get_doc(
+		{
+			"doctype": "Test Patient Feedback",
+			"patient": patient,
+			"date": getdate(),
+			"rating": 0.3,
+			"feedback": "Test Patient History Settings",
+		}
+	).insert()
+	doc.submit()
+
+	return doc
