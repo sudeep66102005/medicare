@@ -8,7 +8,11 @@ This folder contains three JavaScript demo modules for a clinic website. They us
 | `doctors.mjs` | List sample doctors by specialty. |
 | `appointments.mjs` | List sample appointments for a patient. |
 
-## Try it
+## Open the clinic website
+
+From the repository root, run `python -m http.server 8000` and open <http://localhost:8000/>. The homepage uses native JavaScript modules and has no build step. Select General Medicine or Orthopedics in the directory, or search for P001 or P002 to see a sample visit.
+
+## Try the modules
 
 From the repository root, run these commands with Node.js.
 

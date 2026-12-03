@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafafd">
+  <meta name="description" content="Explore the Medicare demo clinic, browse doctors by specialty, and look up a sample appointment.">
+  <title>Medicare | Clinic front desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./web/design-tokens.css">
+  <link rel="stylesheet" href="./web/clinic.css">
+  <script type="module" src="./web/clinic.mjs"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Medicare home"><span class="mark" aria-hidden="true">✚</span>Medicare</a>
+      <nav aria-label="Main navigation"><a href="#doctors">Doctors</a><a href="#questions">Questions</a></nav>
+      <a class="button small" href="#appointments">Find appointment <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <a class="pill" href="#appointments"><span class="dot"></span> Clinic demo <span aria-hidden="true">→</span></a>
+          <h1>Your clinic,<br>at your <em>fingertips.</em></h1>
+          <p>Find your doctor and check your next visit in one place.</p>
+          <a class="button primary" href="#appointments">Find my appointment <span aria-hidden="true">→</span></a>
+          <ul class="checks"><li>Doctor directory</li><li>Patient lookup</li><li>Appointment details</li></ul>
+        </div>
+        <div class="scene" role="img" aria-label="Illustrated example of checking an appointment at the Medicare front desk">
+          <div class="orbit"></div>
+          <div class="chat">
+            <div class="chat-head"><span class="avatar">✚</span><div><strong>Medicare Clinic</strong><small>Demo front desk</small></div></div>
+            <div class="messages">
+              <small class="day">VISIT PREVIEW</small>
+              <p class="bubble outgoing">When is my next visit?</p>
+              <p class="bubble incoming">Here are your appointment details.</p>
+              <div class="slip"><small>IN-CLINIC VISIT</small><strong data-demo="doctor"></strong><span data-demo="specialty"></span><hr><b data-demo="date"></b></div>
+            </div>
+          </div>
+          <div class="float float-record"><span class="icon lilac">✚</span><div><small>PATIENT RECORD</small><strong data-demo="patient"></strong></div></div>
+          <div class="float float-visit"><span class="icon mint">✓</span><div><small>APPOINTMENT FOUND</small><strong data-demo="date"></strong></div></div>
+        </div>
+      </div>
+    </section>
+    <section id="appointments" class="lookup">
+      <div class="wrap lookup-inner">
+        <span class="label">Patient lookup</span>
+        <h2>When is your next visit<span>?</span></h2>
+        <p>Enter a demo patient ID to see the doctor and date for that visit.</p>
+        <form id="lookup-form">
+          <label class="sr" for="patient-id">Demo patient ID</label>
+          <span class="lens" aria-hidden="true"></span>
+          <input id="patient-id" placeholder="Enter a demo patient ID" autocomplete="off" required>
+          <button class="button" type="submit">Search <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="examples">Try a sample ID <button type="button" data-id="P001">P001</button><button type="button" data-id="P002">P002</button></div>
+        <div id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </section>
+    <section id="doctors" class="wrap directory">
+      <div><span class="label">Doctor directory</span><h2>Find a doctor by <em>specialty.</em></h2><p>Choose a department to see its doctors.</p></div>
+      <div class="directory-card">
+        <div class="selector" aria-label="Filter by specialty" role="group"><button type="button" data-specialty="General Medicine" aria-pressed="true">General Medicine</button><button type="button" data-specialty="Orthopedics" aria-pressed="false">Orthopedics</button></div>
+        <div id="doctor-list" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="questions" class="faq"><div class="wrap faq-grid"><div><span class="label">Help desk</span><h2>Common questions<span>.</span></h2></div><div>
+      <details open><summary>Which patient ID can I use?</summary><p>Use P001 or P002 in the appointment search. Each ID opens a fictional patient record.</p></details>
+      <details><summary>Can I book a real appointment here?</summary><p>This demo lets you browse sample doctors and view existing sample appointments. To arrange a real visit, contact your clinic.</p></details>
+    </div></div></section>
+    <noscript><p class="wrap">Enable JavaScript to search the demo records and filter doctors.</p></noscript>
+  </main>
+  <footer class="wrap"><a class="brand" href="#top"><span class="mark" aria-hidden="true">✚</span>Medicare</a><small>Demo clinic · Fictional records</small></footer>
+</body>
+</html>

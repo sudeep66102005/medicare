@@ -6,3 +6,7 @@ const doctors = [
 export function listDoctorsBySpecialty(specialty) {
   return doctors.filter((doctor) => doctor.specialty === specialty);
 }
+
+export function findDoctor(doctorId) {
+  return doctors.find((doctor) => doctor.id === doctorId) ?? null;
+}
