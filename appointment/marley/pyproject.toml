@@ -1,0 +1,72 @@
+[project]
+name = "healthcare"
+description = "Modern, Open Source HIS built on Frappe and ERPNext"
+authors = [
+    { name = "earthians Health Informatics Pvt. Ltd.", email = "info@earthianslive.com" },
+]
+readme = "README.md"
+requires-python = ">=3.10"
+dynamic = ["version"]
+dependencies = [
+  "responses==0.23.1",
+  "python-barcode~=0.15.1",
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "UP", "B", "RUF"]
+ignore = [
+    "B017",   # assertRaises(Exception) - should be more specific
+    "B018",   # useless expression, not assigned to anything
+    "B023",   # function doesn't bind loop variable - will have last iteration's value
+    "B904",   # raise inside except without from
+    "E101",   # indentation contains mixed spaces and tabs
+    "E402",   # module level import not at top of file
+    "E501",   # line too long
+    "E741",   # ambiguous variable name
+    "F401",   # "unused" imports
+    "F403",   # can't detect undefined names from * import
+    "F405",   # can't detect undefined names from * import
+    "F722",   # syntax error in forward type annotation
+    "W191",   # indentation contains tabs
+    "RUF001", # string contains ambiguous unicode character
+]
+typing-modules = ["frappe.types.DF"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
+docstring-code-format = true
+
+[tool.ruff.lint.isort.sections]
+"frappe" = ["frappe"]
+"erpnext" = ["erpnext"]
+"healthcare" = ["healthcare"]
+
+[tool.ruff.lint.isort]
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "frappe",
+    "erpnext",
+    "healthcare",
+    "first-party",
+    "local-folder",
+]
+
+[tool.bench.frappe-dependencies]
+frappe = ">=17.0.0-dev,<18.0.0"
+erpnext = ">=17.0.0-dev,<18.0.0"
+
+# No index_html_path: the portal page reads frontend/manifest.json, and the build would overwrite the tracked www/patient_portal.html.
+[tool.bench.assets]
+build_dir = "./patient_portal"
+out_dir = "./healthcare/public/frontend"

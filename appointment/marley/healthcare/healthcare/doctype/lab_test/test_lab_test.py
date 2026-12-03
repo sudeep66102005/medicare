@@ -1,0 +1,141 @@
+# Copyright (c) 2015, ESS LLP and Contributors
+# See license.txt
+
+
+import frappe
+from frappe.utils import getdate
+
+from healthcare.healthcare.doctype.healthcare_settings.healthcare_settings import (
+	get_income_account,
+	get_receivable_account,
+)
+from healthcare.healthcare.doctype.lab_test.lab_test import create_multiple
+from healthcare.tests.factories.encounters import create_encounter_with_lab_tests, create_lab_test
+from healthcare.tests.utils import HealthcareTestSuite
+
+
+class TestLabTest(HealthcareTestSuite):
+	def test_lab_test_item(self):
+		lab_template = frappe.get_doc("Lab Test Template", "_Test Lab Test - with Sample")
+		self.assertTrue(frappe.db.exists("Item", lab_template.item))
+		self.assertEqual(
+			frappe.db.get_value("Item Price", {"item_code": lab_template.item}, "price_list_rate"),
+			lab_template.lab_test_rate,
+		)
+
+		lab_template.disabled = 1
+		lab_template.save()
+		self.assertEqual(frappe.db.get_value("Item", lab_template.item, "disabled"), 1)
+
+		lab_template.reload()
+
+		lab_template.disabled = 0
+		lab_template.save()
+
+	def test_reqd_result_lab_test_raises(self):
+		lab_template = frappe.get_doc("Lab Test Template", "_Test Lab Test - without Sample")
+
+		# blank result value not allowed as per template
+		lab_test = create_lab_test(lab_template)
+		lab_test.descriptive_test_items[0].result_value = 12
+		lab_test.descriptive_test_items[2].result_value = 1
+		lab_test.save()
+		self.assertRaises(frappe.ValidationError, lab_test.submit)
+
+	def test_sample_collection(self):
+		frappe.db.set_single_value("Healthcare Settings", "create_sample_collection_for_lab_test", 1)
+		lab_template = frappe.get_doc("Lab Test Template", "_Test Lab Test - with Sample")
+
+		lab_test = create_lab_test(lab_template)
+		lab_test.descriptive_test_items[0].result_value = 12
+		lab_test.descriptive_test_items[1].result_value = 1
+		lab_test.descriptive_test_items[2].result_value = 2.3
+		lab_test.save()
+
+		# check sample collection created
+		self.assertTrue(frappe.db.exists("Sample Collection", {"sample": lab_template.sample}))
+
+		frappe.db.set_single_value("Healthcare Settings", "create_sample_collection_for_lab_test", 0)
+		lab_test = create_lab_test(lab_template)
+		lab_test.descriptive_test_items[0].result_value = 12
+		lab_test.descriptive_test_items[1].result_value = 1
+		lab_test.descriptive_test_items[2].result_value = 2.3
+		lab_test.save()
+
+		# sample collection should not be created
+		lab_test.reload()
+		self.assertEqual(lab_test.sample, None)
+
+	def test_create_lab_tests_from_sales_invoice(self):
+		sales_invoice = create_sales_invoice()
+		create_multiple("Sales Invoice", sales_invoice.name)
+		sales_invoice.reload()
+		self.assertIsNotNone(sales_invoice.items[0].reference_dn)
+		self.assertIsNotNone(sales_invoice.items[1].reference_dn)
+
+	def test_create_lab_tests_from_patient_encounter(self):
+		patient_encounter = create_encounter_with_lab_tests()
+		create_multiple("Patient Encounter", patient_encounter.name)
+		patient_encounter.reload()
+		service_requests = frappe.db.get_list(
+			"Service Request",
+			filters={
+				"order_group": patient_encounter.name,
+				"status": ["!=", "Completed"],
+				"template_dt": "Lab Test Template",
+			},
+			fields=["name"],
+		)
+		if service_requests:
+			for service_request in service_requests:
+				self.assertTrue(
+					frappe.db.exists("Lab Test", {"service_request": service_request.get("name")})
+				)
+
+
+def create_lab_test_sample():
+	blood_sample = frappe.db.exists("Lab Test Sample", "Blood Sample")
+	if blood_sample:
+		return blood_sample
+
+	sample = frappe.new_doc("Lab Test Sample")
+	sample.sample = "Blood Sample"
+	sample.sample_uom = "U/ml"
+	sample.save()
+
+	return sample.name
+
+
+def create_sales_invoice():
+	patient = "_Test Patient"
+	insulin_resistance_template = frappe.get_doc("Lab Test Template", "_Test Lab Test - Sensitivity")
+	blood_test_template = frappe.get_doc("Lab Test Template", "_Test Lab Test - with Sample")
+
+	sales_invoice = frappe.new_doc("Sales Invoice")
+	sales_invoice.patient = patient
+	sales_invoice.customer = frappe.db.get_value("Patient", patient, "customer")
+	sales_invoice.due_date = getdate()
+	sales_invoice.company = "_Test Company"
+	sales_invoice.debit_to = get_receivable_account("_Test Company")
+
+	tests = [insulin_resistance_template, blood_test_template]
+	for entry in tests:
+		sales_invoice.append(
+			"items",
+			{
+				"item_code": entry.item,
+				"item_name": entry.lab_test_name,
+				"description": entry.lab_test_description,
+				"qty": 1,
+				"uom": "Nos",
+				"conversion_factor": 1,
+				"income_account": get_income_account(None, "_Test Company"),
+				"rate": entry.lab_test_rate,
+				"amount": entry.lab_test_rate,
+			},
+		)
+
+	sales_invoice.set_missing_values()
+
+	sales_invoice.submit()
+	return sales_invoice
